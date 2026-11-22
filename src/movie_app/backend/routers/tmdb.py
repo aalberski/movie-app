@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
-from ..config import CALLBACK_URL, TMDB_DB
+from ..config import CALLBACK_URL, MOVIE_DB
 from ..db import build_tmdb_db
 from ..tmdb import get_request_token, create_session, get_account
 
@@ -29,5 +29,5 @@ async def tmdb_callback(request_token: str, approved: bool = False):
 async def sync_tmdb_account(request: Request):
     session_id = request.cookies.get("tmdb_session_id")
     account_id = get_account(session_id)
-    build_tmdb_db(account_id, session_id, TMDB_DB)
+    build_tmdb_db(account_id, session_id, MOVIE_DB)
     return RedirectResponse("/", status_code=303)
