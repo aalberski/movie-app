@@ -44,6 +44,7 @@ def build_tmdb_db(account_id, session_id, database):
     
     print("All Done")
     conn.commit()
+    conn.close()
 
 def save_movie(conn: sqlite3.Connection, movie: Movie) -> None:
     conn.execute(
