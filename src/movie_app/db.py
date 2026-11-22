@@ -25,7 +25,7 @@ def build_letterboxd_db(datafile, database):
     conn.commit()
     conn.close()
 
-def build_tmdb_db(account_id, database, session_id):
+def build_tmdb_db(account_id, session_id, database):
     conn = sqlite3.connect(database)
     conn.execute(
         """
@@ -43,6 +43,7 @@ def build_tmdb_db(account_id, database, session_id):
         save_movie(conn, movie)
     
     print("All Done")
+    conn.commit()
 
 def save_movie(conn: sqlite3.Connection, movie: Movie) -> None:
     conn.execute(
@@ -53,10 +54,5 @@ def save_movie(conn: sqlite3.Connection, movie: Movie) -> None:
     )
     conn.commit()
 
-
-
 def get_movies(conn: sqlite3.Connection):
     return("test")
-
-# build_tmdb_db(24112422, "test2.db")
-

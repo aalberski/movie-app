@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, Request, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from .db import build_letterboxd_db
+from .db import build_letterboxd_db, build_tmdb_db
 from .tmdb import get_request_token, create_session, get_account
 # from fastapi.middleware.cors import CORSMiddleware
 
@@ -40,8 +40,8 @@ async def tmdb_callback(request_token: str, approved: bool = False):
 @app.get('/syncTMDB')
 async def sync_tmdb_account(request: Request):
     session_id = request.cookies.get("tmdb_session_id")
-    print(session_id)
-    get_account(session_id)
+    account_id = get_account(session_id)
+    build_tmdb_db(account_id, session_id, "testTMDB.db")
     return RedirectResponse("/", status_code=303)
 
 

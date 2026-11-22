@@ -18,7 +18,6 @@ def create_session(request_token: str) -> str | None:
     try:
         response = requests.get("https://api.themoviedb.org/3/authentication/session/new",
         params = {"api_key": api_key, "request_token": request_token})
-        print(response.json())
         if(response.json()['success'] == False):
             raise Error(response.json()['status_message'])
         return response.json()['session_id']
@@ -37,20 +36,21 @@ def search_movie(title, year) -> Movie | None:
         return None
 
 def get_account(session_id) -> str | None:
-    response = requests.get("https://api.themoviedb.org/3/account/", 
-    headers = {"accept" : "application/json", "Authorization" : f"Bearer {api_token}"},
+    response = requests.get("https://api.themoviedb.org/3/account", 
+    # headers = {"accept" : "application/json", "Authorization" : f"Bearer {api_token}"},
     params = {"api_key": api_key, "session_id": session_id})
-    print(response.json())
-    return response
+    return response.json()['id']
 
 def get_user_list(account_id: int, session_id: str) -> list[Movie] | None:
+    print(account_id)
+    print(session_id)
     user_movie_list = []
     movies_response = []
     page = 1
     while True:
         response = requests.get(f"https://api.themoviedb.org/3/account/{account_id}/rated/movies", 
-        headers = {"accept" : "application/json", "Authorization" : f"Bearer {api_token}"},
-        params = {"page": page, "session_id": session_id})
+        # headers = {"accept" : "application/json", "Authorization" : f"Bearer {api_token}"},
+        params = {"api_key": api_key, "page": page, "session_id": session_id})
         user_movie_list.extend(response.json()['results'])
         if page >= response.json()['total_pages']:
             break
