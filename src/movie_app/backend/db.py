@@ -94,9 +94,6 @@ def update_elo(db, winner, loser):
     # Update loser ELO
     cursor.execute("UPDATE movies SET elo_rating = ?, comparisons_count = ? WHERE id = ?", (new_elo[1], loser_row[2] + 1, loser))
 
-
-    cursor.execute("INSERT INTO comparisons(movie_a_id, movie_b_id, winner_id, timestamp) VALUES(?,?,?,?)", (winner, loser, winner, str(datetime.now().time())))
-
     conn.commit()
     conn.close()
 
