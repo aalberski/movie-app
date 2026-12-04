@@ -29,5 +29,7 @@ async def tmdb_callback(request_token: str, approved: bool = False):
 async def sync_tmdb_account(request: Request):
     session_id = request.cookies.get("tmdb_session_id")
     account_id = get_account(session_id)
-    build_tmdb_db(account_id, session_id, MOVIE_DB)
+    # build_tmdb_db(account_id, session_id, MOVIE_DB)
+    print(f"session: {session_id}")
+    print(f"account: {account_id}")
     return RedirectResponse("/", status_code=303)

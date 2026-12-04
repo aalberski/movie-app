@@ -1,26 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movie App</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie App</title>
 </head>
 <body>
-    <div>
-        <form method="post" action="/letterboxd/uploadLetterBoxd" enctype="multipart/form-data">
-            <label for="csv-file">File</label>
-            <input id="csv-file" name="file" type="file" accept=".csv" required>
-            <button id="submit-csv-file" type="submit">Upload</button>
-        </form>
-    </div>
-    <div>
-        <a href="/tmdb/getToken">Login to TMDB</a>
-        <a href="/tmdb/syncTMDB">Sync TMDB list</a>
-    </div>
-    <div>
-        <a href="/ranker/leaderboard">Get Leaderboard</a>
-    </div>
-    <script src="script.js"></script>
+  <div>
+    <form action="/letterboxd/uploadLetterBoxd" method="post" enctype="multipart/form-data">
+      <input type="file" name="file">
+      <button type="submit">Upload</button>
+    </form>
+  </div>
 </body>
 </html>

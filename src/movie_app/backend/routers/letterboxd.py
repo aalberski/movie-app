@@ -1,9 +1,11 @@
 import pandas as pd
 from fastapi import APIRouter, UploadFile
 from fastapi.responses import RedirectResponse
+from ..db import add_movie
+import time
+import random
 
 from ..config import MOVIE_DB
-from ..db import build_letterboxd_db
 
 router = APIRouter(
     prefix="/letterboxd", 
@@ -13,5 +15,4 @@ router = APIRouter(
 @router.post('/uploadLetterBoxd')
 async def upload_letterboxd_file(file: UploadFile):
     df = pd.read_csv(file.file)
-    build_letterboxd_db(df.head(5), MOVIE_DB)
-    return RedirectResponse("/", status_code=303)
+    return RedirectResponse("/", status_code=303)   
