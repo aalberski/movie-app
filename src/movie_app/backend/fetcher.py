@@ -5,6 +5,9 @@ import requests
 from fake_useragent import UserAgent
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
+class BlockedError(Exception):
+    pass
+
 class Fetcher:
     def __init__(self, delay: float = 0):
         self.ua = UserAgent()
@@ -38,6 +41,8 @@ class Fetcher:
 
         try:
             response = self.session.get(url, timeout=10)
+            if response.status_code == 403 or response.headers.get("cf-mitigated"):
+                raise BlockedError(f"Blocked by Cloudflare at {url}")
             response.raise_for_status()
             return response.content
         except requests.exceptions.RequestException as e:

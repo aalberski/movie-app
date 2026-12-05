@@ -1,6 +1,10 @@
 import sqlite3
 import json
-from tmdb import get_movie, get_genres
+from .tmdb import get_movie, search_movie, get_genres
+from .parser import get_tmdb_id
+from .fetcher import fetcher
+
+from .config import MOVIE_DB
 
 class MovieDB:
     def __init__(self, path: str):
@@ -60,8 +64,36 @@ class MovieDB:
                 """
             )
     
+    def get_id(self, row) -> str:
+        title, year, uri = row.Name, row.Year, row[4]
+        try:
+            tmdb_id = search_movie(title, year)
+        except Exception:
+            tmdb_id = get_tmdb_id(fetcher.fetch_soup(uri))
+        
+        return tmdb_id
+    
+    def add_movie(self, tmdb_id: str):
+        movie = get_movie(tmdb_id)
+        with self.conn:
+            self.conn.execute(
+                """
+                INSERT INTO movies (tmdb_id, title)
+                values(?, ?)
+                ON CONFLICT(tmdb_id) DO NOTHING
+                """,
+                (tmdb_id, movie['title'])
+            )
+        print(movie['title'])
+    
+    def add_movies(self, df):
+        for row in df.itertuples():
+            tmdb_id = self.get_id(row)
+            self.add_movie(tmdb_id)
+
+
     def close(self):
         self.conn.close()
 
 
-x = MovieDB("testtt.db")
+MovieDatabase = MovieDB(MOVIE_DB)
