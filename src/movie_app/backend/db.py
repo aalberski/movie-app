@@ -3,6 +3,8 @@ import json
 from .tmdb import get_movie, search_movie, get_genres
 from .parser import get_tmdb_id
 from .fetcher import fetcher
+from concurrent.futures import ThreadPoolExecutor
+
 
 from .config import MOVIE_DB
 
@@ -66,6 +68,7 @@ class MovieDB:
     
     def get_id(self, row) -> str:
         title, year, uri = row.Name, row.Year, row[4]
+        print(f"Searching for {title}")
         try:
             tmdb_id = search_movie(title, year)
         except Exception:
@@ -73,8 +76,8 @@ class MovieDB:
         
         return tmdb_id
     
-    def add_movie(self, tmdb_id: str):
-        movie = get_movie(tmdb_id)
+    def add_movie(self, movie: dict):
+        print(f"Adding {movie['title']}")
         with self.conn:
             self.conn.execute(
                 """
@@ -85,7 +88,7 @@ class MovieDB:
                 ON CONFLICT(tmdb_id) DO NOTHING
                 """,
                 (
-                    tmdb_id,
+                    movie['id'],
                     movie['imdb_id'],
                     movie['title'],
                     movie['original_title'],
@@ -121,13 +124,18 @@ class MovieDB:
                 )
                 self.conn.execute(
                     """INSERT OR IGNORE INTO movie_genres (movie_id, genre_id) values(?, ?)""",
-                    (tmdb_id, genre['id'])
+                    (movie['id'], genre['id'])
                 )
 
     def add_movies(self, df):
-        for row in df.itertuples():
-            tmdb_id = self.get_id(row)
-            self.add_movie(tmdb_id)
+        rows = list(df.itertuples())
+
+        with ThreadPoolExecutor(max_workers=30) as pool:
+            tmdb_ids = list(pool.map(self.get_id, rows))
+            movies = list(pool.map(get_movie, tmdb_ids))
+
+        for movie in movies:
+            self.add_movie(movie)
 
     
 

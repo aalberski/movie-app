@@ -15,5 +15,5 @@ router = APIRouter(
 @router.post('/uploadCSV')
 async def upload_letterboxd_file(file: UploadFile):
     df = pd.read_csv(file.file)
-    MovieDatabase.add_movies(df.head(10))
+    MovieDatabase.add_movies(df)
     return RedirectResponse("/", status_code=303)   
