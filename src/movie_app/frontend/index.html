@@ -4,12 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Movie App</title>
+  <link rel="icon" href="data:,">
 </head>
 <body>
   <div>
     <form action="/letterboxd/uploadCSV" method="post" enctype="multipart/form-data">
       <input type="file" name="file">
       <button type="submit">Upload</button>
+    </form>
+
+    <form action="/tmdb/getToken" method="get">
+      <button type="submit">Log into TMDB</button>
+    </form>
+
+    <form action="/tmdb/syncTMDB" method="get">
+      <button type="submit">Sync TMDB</button>
+    </form>
+
+    <form action="/data/movies" method="get">
+      <button type="submit">View data></button>
     </form>
   </div>
 </body>

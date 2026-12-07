@@ -1,9 +1,12 @@
 import sqlite3
 import json
+import logging
+import pandas as pd
 from .config import WORKERS_LIMIT
-from .tmdb import get_movie, search_movie, get_genres
+# from .tmdb import get_movie, search_movie, get_genres
 from .parser import get_tmdb_id
 from .fetcher import fetcher
+from .tmdb import tmdb
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -22,6 +25,7 @@ class MovieDB:
                     tmdb_id INTEGER PRIMARY KEY,
                     imdb_id TEXT,
                     title TEXT NOT NULL,
+                    user_rating REAL,
                     original_title TEXT,
                     original_language TEXT,
                     overview TEXT,
@@ -69,7 +73,7 @@ class MovieDB:
     
     def get_id(self, row) -> str:
         title, year, uri = row.Name, row.Year, row[4]
-        print(f"Searching for {title}")
+        logging.info(f"Searching for {title}")
         try:
             tmdb_id = search_movie(title, year)
         except Exception:
@@ -77,21 +81,23 @@ class MovieDB:
         
         return tmdb_id
     
-    def add_movie(self, movie: dict):
-        print(f"Adding {movie['title']}")
+    def add_movie(self, movie: dict, rating=None):
+        rating = None if pd.isna(rating) else float(rating)
+        logging.info(f"Adding {movie["title"]}")
         with self.conn:
             self.conn.execute(
                 """
-                INSERT INTO movies (tmdb_id, imdb_id, title, original_title, original_language, overview, tagline, status, release_date,
+                INSERT INTO movies (tmdb_id, imdb_id, title, user_rating, original_title, original_language, overview, tagline, status, release_date,
                 runtime, budget, revenue, popularity, vote_average, vote_count, adult, softcore, video, homepage, poster_path, backdrop_path,
                 belongs_to_collection, genres, origin_country, production_companies, production_countries, spoken_languages)
-                values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(tmdb_id) DO NOTHING
+                values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(tmdb_id) DO UPDATE SET user_rating = excluded.user_rating
                 """,
                 (
                     movie['id'],
                     movie['imdb_id'],
                     movie['title'],
+                    rating,
                     movie['original_title'],
                     movie['original_language'],
                     movie['overview'],
@@ -133,11 +139,20 @@ class MovieDB:
 
         with ThreadPoolExecutor(max_workers=WORKERS_LIMIT) as pool:
             tmdb_ids = list(pool.map(self.get_id, rows))
-            movies = list(pool.map(get_movie, tmdb_ids))
+            movies = list(pool.map(tmdb.get_movie, tmdb_ids))
 
-        for movie in movies:
-            self.add_movie(movie)
+        for row, movie in zip(rows, movies):
+            self.add_movie(movie, getattr(row, "Rating", None) * 2)
+        
+    def sync_movies(self, movie_list):
+        ids, ratings = zip(*movie_list)
 
+        with ThreadPoolExecutor(max_workers=WORKERS_LIMIT) as pool:
+            movies = list(pool.map(tmdb.get_movie, ids))
+
+        for movie, rating in zip(movies, ratings):
+            self.add_movie(movie, rating)
+    
     
 
     def close(self):
