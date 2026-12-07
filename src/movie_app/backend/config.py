@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+WORKERS_LIMIT = 30
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = Path(os.getenv("MOVIE_APP_DATA_DIR", PROJECT_ROOT / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)

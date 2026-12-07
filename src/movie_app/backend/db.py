@@ -1,5 +1,6 @@
 import sqlite3
 import json
+from .config import WORKERS_LIMIT
 from .tmdb import get_movie, search_movie, get_genres
 from .parser import get_tmdb_id
 from .fetcher import fetcher
@@ -130,7 +131,7 @@ class MovieDB:
     def add_movies(self, df):
         rows = list(df.itertuples())
 
-        with ThreadPoolExecutor(max_workers=30) as pool:
+        with ThreadPoolExecutor(max_workers=WORKERS_LIMIT) as pool:
             tmdb_ids = list(pool.map(self.get_id, rows))
             movies = list(pool.map(get_movie, tmdb_ids))
 
