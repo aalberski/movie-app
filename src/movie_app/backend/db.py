@@ -78,19 +78,58 @@ class MovieDB:
         with self.conn:
             self.conn.execute(
                 """
-                INSERT INTO movies (tmdb_id, title)
-                values(?, ?)
+                INSERT INTO movies (tmdb_id, imdb_id, title, original_title, original_language, overview, tagline, status, release_date,
+                runtime, budget, revenue, popularity, vote_average, vote_count, adult, softcore, video, homepage, poster_path, backdrop_path,
+                belongs_to_collection, genres, origin_country, production_companies, production_countries, spoken_languages)
+                values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(tmdb_id) DO NOTHING
                 """,
-                (tmdb_id, movie['title'])
+                (
+                    tmdb_id,
+                    movie['imdb_id'],
+                    movie['title'],
+                    movie['original_title'],
+                    movie['original_language'],
+                    movie['overview'],
+                    movie['tagline'],
+                    movie['status'],
+                    movie['release_date'],
+                    movie['runtime'],
+                    movie['budget'],
+                    movie['revenue'],
+                    movie['popularity'],
+                    movie['vote_average'],
+                    movie['vote_count'],
+                    movie['adult'],
+                    movie['softcore'],
+                    movie['video'],
+                    movie['homepage'],
+                    movie['poster_path'],
+                    movie['backdrop_path'],
+                    json.dumps(movie['belongs_to_collection']),
+                    json.dumps(movie['genres']),
+                    json.dumps(movie['origin_country']),
+                    json.dumps(movie['production_companies']),
+                    json.dumps(movie['production_countries']),
+                    json.dumps(movie['spoken_languages']),
+                )
             )
-        print(movie['title'])
-    
+            for genre in movie['genres']:
+                self.conn.execute(
+                    """INSERT INTO genres (id, name) values(?, ?) ON CONFLICT(id) DO NOTHING""",
+                    (genre['id'], genre['name'])
+                )
+                self.conn.execute(
+                    """INSERT OR IGNORE INTO movie_genres (movie_id, genre_id) values(?, ?)""",
+                    (tmdb_id, genre['id'])
+                )
+
     def add_movies(self, df):
         for row in df.itertuples():
             tmdb_id = self.get_id(row)
             self.add_movie(tmdb_id)
 
+    
 
     def close(self):
         self.conn.close()
