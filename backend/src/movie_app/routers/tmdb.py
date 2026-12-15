@@ -15,7 +15,7 @@ async def get_tmdb_token() -> str:
     token = tmdb.get_request_token()
     return RedirectResponse(f"https://www.themoviedb.org/authenticate/{token}?redirect_to={CALLBACK_URL}")
 
-@router.get('/Callback')
+@router.get('/callback')
 async def tmdb_callback(request_token: str, approved: bool = False):
     if not approved:
         return RedirectResponse("/?error=tmdbdenied", status_code=303)
@@ -24,6 +24,11 @@ async def tmdb_callback(request_token: str, approved: bool = False):
     response = RedirectResponse("/", status_code=303)
     response.set_cookie("tmdb_session_id", session_id, httponly=True, samesite="lax")
     return response
+
+@router.get('/status')
+async def tmdb_status(request: Request):
+    return {"connected": request.cookies.get("tmdb_session_id") is not None}
+
 
 @router.post('/syncTMDB')
 async def sync_tmdb_account(request: Request):
