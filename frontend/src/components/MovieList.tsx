@@ -1,5 +1,6 @@
+import { Poster } from "./Poster";
+
 export function MovieList() {
-    return <div>
-        Movie1, Movie2, Movie3
+    return <div className="flex gap-3">
     </div>
 }
