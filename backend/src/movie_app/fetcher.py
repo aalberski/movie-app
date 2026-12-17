@@ -16,6 +16,9 @@ class Fetcher:
         self.delay = delay
 
     def is_retryable_exception(exception: Exception) -> bool:
+        if isinstance(exception, (requests.exceptions.Timeout, requests.exceptions.ConnectionError)):
+            return True
+
         if not isinstance(exception, requests.exceptions.HTTPError):
             return False
         
