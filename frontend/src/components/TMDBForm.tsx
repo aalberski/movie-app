@@ -4,6 +4,7 @@ import { useMovieContext } from "../context/MovieContext";
 
 export function TMDBForm() {
     const [status, setStatus]= useState(false)
+    const [isImporting, setIsImporting] = useState(false)
     const { refreshMovies } = useMovieContext()
 
 
@@ -26,12 +27,15 @@ export function TMDBForm() {
     }
 
     async function syncTMDB(){
+        setIsImporting(true)
         try {
             const res = await fetch("/api/tmdb/syncTMDB", {method: "POST"});
             if(!res.ok) throw new Error(`HTTP Error! status: ${res.status}`);
             await refreshMovies()
         } catch (err){
             console.error(err)
+        } finally{
+            setIsImporting(false)
         }
 
     }
@@ -48,7 +52,7 @@ export function TMDBForm() {
             </div>
             {status !== true ?
                 <Button type="button" onClick={connectTMDB}>Connect TMDB</Button>:
-                <Button type="button" onClick={syncTMDB}>Sync TMDB</Button>
+                <Button loading={isImporting} type="button" onClick={syncTMDB}>{isImporting ? "Syncing..." : "Sync TMDB"}</Button>
             }
         </form>
     </div>

@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import pandas as pd
 from fastapi import APIRouter, HTTPException
@@ -8,25 +9,32 @@ router = APIRouter(
     tags=["data"]
 )
 
+JSON_COLUMNS = (
+    "belongs_to_collection",
+    "genres",
+    "origin_country",
+    "production_companies",
+    "production_countries",
+    "spoken_languages",
+)
+BOOL_COLUMNS = ("adult", "softcore", "video")
+
 @router.get("/movies")
 def get_movies():
+    # sqlite3.Row keeps NULLs as None; pandas would turn them into NaN, which isn't valid JSON
     with sqlite3.connect(MOVIE_DB) as conn:
-        df = pd.read_sql(
-            "SELECT tmdb_id, title, release_date, user_rating, vote_average, runtime, poster_path "
-            "FROM movies ORDER BY user_rating DESC",
-            conn
-        )
-    return df.to_dict(orient="records")
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute("SELECT * FROM movies ORDER BY user_rating DESC").fetchall()
 
-@router.get("/poster/{movie_id}")
-def get_poster(movie_id: int):
-    with sqlite3.connect(MOVIE_DB) as conn:
-        row = conn.execute("SELECT poster_path FROM movies WHERE tmdb_id = ?", (movie_id,)).fetchone()
-    
-    if row is None:
-        raise HTTPException(status_code=404, detail="Movie not found")
-
-    return {"poster_path": row[0]}
+    movies = []
+    for row in rows:
+        movie = dict(row)
+        for col in JSON_COLUMNS:
+            movie[col] = json.loads(movie[col]) if movie[col] is not None else None
+        for col in BOOL_COLUMNS:
+            movie[col] = bool(movie[col])
+        movies.append(movie)
+    return movies
 
 @router.get("/genres")
 def get_genres():
@@ -36,7 +44,6 @@ def get_genres():
             "FROM genres ORDER BY id",
             conn
         )
-    # return df.to_html(index=False)
     return df.to_dict(orient="records")
 
 @router.delete("/reset")

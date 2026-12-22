@@ -1,14 +1,20 @@
+import type { Movie } from "../context/MovieContext"
+
 type PosterProps = {
-    posterPath: string
-    title: string
+    movie: Movie
     variant?: "big" | "small"
 }
 
-export function Poster({ posterPath, title, variant = "small" }: PosterProps) {
+export function Poster({ movie, variant = "small" }: PosterProps) {
 
     return (
-        <div className={`poster poster--${variant}`}>
-            <img className="rounded" src={`https://image.tmdb.org/t/p/w200${posterPath}`} alt={title} />
+        <div className="w-full aspect-2/3 rounded overflow-hidden bg-zinc-700">
+            <a href="https://www.google.com">
+                <img className="w-full h-full object-cover"
+                src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}
+                alt={movie.title}
+                loading="lazy" />
+            </a>
         </div>
     )
 }

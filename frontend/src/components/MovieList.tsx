@@ -10,7 +10,7 @@ export function MovieList() {
     }
 
     return <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-8 bg-zinc-800 rounded-2xl w-full">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4 p-4 bg-zinc-800 rounded-2xl w-full">
             {movies.map(movie => (
                 <MovieItem key={movie.tmdb_id} movie={movie}/>
             ))}
@@ -24,11 +24,10 @@ type MovieItemProps = {
 }
 
 function MovieItem({movie}: MovieItemProps) {
-    // const {} = useMovieContext()
 
-    return <div className="p-4">
-        <Poster posterPath={movie.poster_path} title={movie.title}/>
-        <span>{movie.title}</span>
+    return <div className="flex flex-col gap-2 min-w-0">
+        <Poster movie={movie}/>
+        <span className="text-sm truncate">{movie.title}</span>
     </div>
         
 }

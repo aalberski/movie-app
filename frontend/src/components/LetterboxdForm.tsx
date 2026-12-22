@@ -5,6 +5,8 @@ import { useMovieContext } from "../context/MovieContext";
 export function LetterboxdForm() {
     const placeholder = "Drop your CSV here, or choose a file"
     const [fileName, setFileName] = useState(placeholder)
+    const [isImporting, setIsImporting] = useState(false)
+
     const { refreshMovies } = useMovieContext()
 
     const submitForm: SubmitEventHandler<HTMLFormElement> = (e) => {
@@ -17,6 +19,7 @@ export function LetterboxdForm() {
     }
 
     async function uploadCSV(fileData: any) {
+        setIsImporting(true)
         try{
             const response = await fetch("/api/letterboxd/uploadCSV", {method: "POST", body: fileData})
             const result = await response.json()
@@ -24,6 +27,8 @@ export function LetterboxdForm() {
             await refreshMovies()
         }catch(err){
             console.error(err)
+        }finally{
+            setIsImporting(false)
         }
     }
 
@@ -35,12 +40,13 @@ export function LetterboxdForm() {
             border-2 border-zinc-400 hover:border-amber-300 focus-within:border-amber-300 border-dashed ">
                 <span>{fileName}</span>
                 <input
+                    disabled={isImporting}
                     onChange={(e) => setFileName(e.target.files?.[0]?.name ?? placeholder)}
                     className="absolute inset-0 opacity-0 cursor-pointer"
                     type="file" name="file" accept=".csv" required 
                     aria-label="Choose a CSV "/>
             </div>
-            <Button type="submit">Import movies</Button>
+            <Button type="submit" loading={isImporting}>{isImporting ? "Importing..." : "Import movies"}</Button>
         </form>
     </div>
 } 
