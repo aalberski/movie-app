@@ -1,22 +1,24 @@
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { LetterboxdForm } from "./components/LetterboxdForm";
-import { MovieList } from "./components/MovieList";
-import { TMDBForm } from "./components/TMDBForm";
+import { BrowserRouter, Routes, Route } from "react-router";
+import { Layout } from "./components/Layout";
 import { MovieProvider } from "./context/MovieContext";
+import Home from "./pages/Home";
+import Import from "./pages/Import";
+import Library from "./pages/Library";
 
 export default function App() {
-  return <div className="p-4 flex flex-col gap-4">
-    <MovieProvider>
-      <Header/>
-        <div className="flex flex-col gap-4">
-          <div className="flex justify-center gap-8">
-            <LetterboxdForm/>
-            <TMDBForm/>
-          </div>
-          <MovieList/>
-        </div>
-      <Footer/>
-    </MovieProvider>
-  </div>
+  return (
+    <BrowserRouter>
+      <MovieProvider>
+        <Routes>
+          <Route element={<Layout/>}>
+            <Route index element={<Home/>}/>
+            <Route path="import" element={<Import/>}/>
+            <Route path="library" element={<Library/>}/>
+            <Route path="stats" element={<Library/>}/>
+            <Route path="foryou" element={<Library/>}/>
+          </Route>
+        </Routes>
+      </MovieProvider>
+    </BrowserRouter>
+  )
 }

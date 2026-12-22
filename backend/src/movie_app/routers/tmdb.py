@@ -18,10 +18,10 @@ async def get_tmdb_token() -> str:
 @router.get('/callback')
 async def tmdb_callback(request_token: str, approved: bool = False):
     if not approved:
-        return RedirectResponse("/?error=tmdbdenied", status_code=303)
+        return RedirectResponse("/import?error=tmdbdenied", status_code=303)
     session_id = tmdb.create_session(request_token)
 
-    response = RedirectResponse("/", status_code=303)
+    response = RedirectResponse("/import", status_code=303)
     response.set_cookie("tmdb_session_id", session_id, httponly=True, samesite="lax")
     return response
 
