@@ -34,7 +34,7 @@ export function LetterboxdForm() {
 
     return <div className="flex flex-col gap-3.5 bg-zinc-800 rounded-2xl p-5">
         <h2 className="text-2xl font-bold">Upload a Letterboxd CSV</h2>
-        <h3 className="text-zinc-400">Upload your ratings.csv or watched.csv file from your Letterboxd data export.</h3>
+        <h3 className="text-zinc-400">Upload your ratings.csv or watched.csv file from your <a href="https://letterboxd.com/data/export/" className="underline hover:text-zinc-200">Letterboxd data export</a>.</h3>
         <form onSubmit={submitForm} className="flex flex-col gap-3.5">
             <div className="relative flex flex-col h-30 gap-2.5 items-center rounded p-8 transition-colors 
             border-2 border-zinc-400 hover:border-amber-300 focus-within:border-amber-300 border-dashed ">
