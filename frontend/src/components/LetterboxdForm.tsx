@@ -1,9 +1,11 @@
 import { useState, type SubmitEventHandler } from "react";
 import { Button } from "./Button";
+import { useMovieContext } from "../context/MovieContext";
 
 export function LetterboxdForm() {
     const placeholder = "Drop your CSV here, or choose a file"
     const [fileName, setFileName] = useState(placeholder)
+    const { refreshMovies } = useMovieContext()
 
     const submitForm: SubmitEventHandler<HTMLFormElement> = (e) => {
         e.preventDefault()
@@ -19,6 +21,7 @@ export function LetterboxdForm() {
             const response = await fetch("/api/letterboxd/uploadCSV", {method: "POST", body: fileData})
             const result = await response.json()
             console.log("Success: ", result)
+            await refreshMovies()
         }catch(err){
             console.error(err)
         }

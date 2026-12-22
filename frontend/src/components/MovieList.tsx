@@ -1,5 +1,6 @@
 import { useMovieContext, type Movie } from "../context/MovieContext";
 import { Button } from "./Button";
+import { Poster } from "./Poster";
 
 export function MovieList() {
     const {movies, resetData} = useMovieContext()
@@ -9,9 +10,9 @@ export function MovieList() {
     }
 
     return <div className="flex flex-col gap-3">
-        <div className="bg-zinc-800 rounded-2xl w-full">
+        <div className="grid grid-cols-8 bg-zinc-800 rounded-2xl w-full">
             {movies.map(movie => (
-                <MovieItem key={movie.id} movie={movie}/>
+                <MovieItem key={movie.tmdb_id} movie={movie}/>
             ))}
         </div>
         <Button onClick={resetData} variant="ghost-destructive">Reset data</Button>
@@ -25,5 +26,9 @@ type MovieItemProps = {
 function MovieItem({movie}: MovieItemProps) {
     // const {} = useMovieContext()
 
-    return <div>{movie.id}</div>
+    return <div className="p-4">
+        <Poster posterPath={movie.poster_path} title={movie.title}/>
+        <span>{movie.title}</span>
+    </div>
+        
 }

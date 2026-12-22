@@ -1,7 +1,6 @@
 import sqlite3
 import pandas as pd
 from fastapi import APIRouter, HTTPException
-# from fastapi.responses import HTMLResponse
 from ..config import MOVIE_DB
 
 router = APIRouter(
@@ -13,11 +12,10 @@ router = APIRouter(
 def get_movies():
     with sqlite3.connect(MOVIE_DB) as conn:
         df = pd.read_sql(
-            "SELECT tmdb_id, title, release_date, user_rating, vote_average, runtime "
+            "SELECT tmdb_id, title, release_date, user_rating, vote_average, runtime, poster_path "
             "FROM movies ORDER BY user_rating DESC",
             conn
         )
-    # return df.to_html(index=False)
     return df.to_dict(orient="records")
 
 @router.get("/poster/{movie_id}")

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button } from "./Button";
+import { useMovieContext } from "../context/MovieContext";
 
 export function TMDBForm() {
     const [status, setStatus]= useState(false)
+    const { refreshMovies } = useMovieContext()
+
 
     useEffect(() =>{
         async function checkStatus() {
@@ -26,6 +29,7 @@ export function TMDBForm() {
         try {
             const res = await fetch("/api/tmdb/syncTMDB", {method: "POST"});
             if(!res.ok) throw new Error(`HTTP Error! status: ${res.status}`);
+            await refreshMovies()
         } catch (err){
             console.error(err)
         }
