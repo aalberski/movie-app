@@ -17,7 +17,7 @@ export function Header() {
                 <li><NavLink to="/import" className={linkClass}>Import</NavLink></li>
                 <li><NavLink to="/library" className={linkClass}>Library</NavLink></li>
                 <li><NavLink to="/stats" className={linkClass}>Stats</NavLink></li>
-                <li><NavLink to="/foryou" className={linkClass}>For you</NavLink></li>
+                {/* <li><NavLink to="/foryou" className={linkClass}>For you</NavLink></li> */}
             </ul>
         </nav>
     </header> 
