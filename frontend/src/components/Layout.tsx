@@ -5,7 +5,7 @@ import { Footer } from "./Footer";
 export function Layout() {
     return <div className="p-4 flex flex-col gap-4">
         <Header/>
-        <main>
+        <main className="px-10">
             <Outlet/>
         </main>
         <Footer/>

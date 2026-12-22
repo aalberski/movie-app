@@ -4,8 +4,8 @@ export function Header() {
 
     const linkClass = ({ isActive }: { isActive: boolean}) =>
         `rounded px-2 py-1 transition-colors ${isActive
-            ? "bg-amber-300 text-zinc-900"
-            : "bg-zinc-700 text-zinc-400 hover:bg-zinc-600"
+            ? "bg-zinc-800 text-amber-300"
+            : "text-zinc-300 hover:bg-zinc-600"
         }`
 
     return <header className="flex items-center justify-between text-amber-300 pb-4 border-b border-b-zinc-400">
