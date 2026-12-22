@@ -2,10 +2,10 @@ import type { Movie } from "../context/MovieContext"
 
 type PosterProps = {
     movie: Movie
-    variant?: "big" | "small"
+    // variant?: "big" | "small"
 }
 
-export function Poster({ movie, variant = "small" }: PosterProps) {
+export function Poster({ movie}: PosterProps) {
 
     return (
         <div className="w-full aspect-2/3 rounded overflow-hidden bg-zinc-700">
