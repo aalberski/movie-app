@@ -51,10 +51,27 @@ export type Movie = {
     spoken_languages: SpokenLanguage[] | null
 }
 
+export type Recommendation = {
+    id: number
+    title: string
+    overview: string
+    poster_path: string | null
+    backdrop_path: string | null
+    release_date: string
+    vote_average: number
+    vote_count: number
+    popularity: number
+    genre_ids: number[]
+    original_language: string
+    adult: boolean
+}
+
 type Context = {
     movies: Movie[]
     refreshMovies: () => Promise<void>
     resetData: () => void
+    getRecommendations: (movieID: number) => Promise<Recommendation[]>
+    getAllRecommendations: (minimumRating: number) => Promise<Recommendation[]>
 }
 
 type MovieProviderProps = {
@@ -65,6 +82,49 @@ export const MovieContext = createContext<null | Context>(null)
 
 export function MovieProvider({children}: MovieProviderProps){
     const [movies, setMovies] = useState<Movie[]>([])
+
+
+    async function getRecommendations(movieId: number): Promise<Recommendation[]> {
+        try{
+            const response = await fetch(`/api/tmdb/recommendation/${movieId}`)
+            if(!response.ok) throw new Error(`HTTP Error! status: ${response.status}`)
+            const data = await response.json()
+            const watched = new Set(movies.map(m => m.tmdb_id))
+            return (data.results as Recommendation[])
+            // Sort by popularity
+            .sort((a, b) => b.popularity - a.popularity)
+            // Skip watched movies
+            .filter(rec => !watched.has(rec.id))
+
+        } catch (err) {
+            console.error(err)
+            return []
+        }
+    }
+
+    async function getAllRecommendations(minimumRating: number): Promise<Recommendation[]> {
+        try{
+            const topMovies = movies
+            .filter(m => m.user_rating !== null)
+            .toSorted((a, b) => (b.user_rating! - a.user_rating!) || (b.popularity ?? 0) - (a.popularity ?? 0))
+            .slice(0, 10)
+
+            const results = await Promise.all(
+                topMovies.map(m => getRecommendations(m.tmdb_id))
+            )
+
+            const allRecs = results
+            .flat()
+            .sort((a, b) => b.popularity - a.popularity)
+            .filter(rec => rec.vote_average > minimumRating)
+
+            return allRecs
+
+        } catch (err) {
+            console.error(err)
+            return []
+        }
+    }
 
     async function refreshMovies() {
         try {
@@ -78,6 +138,7 @@ export function MovieProvider({children}: MovieProviderProps){
 
     useEffect(() => {
         refreshMovies()
+        
     }, [])
 
     async function resetData() {
@@ -90,7 +151,7 @@ export function MovieProvider({children}: MovieProviderProps){
     }
 }
 
-    return <MovieContext value={{movies, refreshMovies, resetData}}>{children}</MovieContext>
+    return <MovieContext value={{movies, getRecommendations, getAllRecommendations, refreshMovies, resetData}}>{children}</MovieContext>
 }
 
 export function useMovieContext(){

@@ -53,13 +53,14 @@ class TMDBCaller:
         response = self.session.get("https://api.themoviedb.org/3/search/movie", params= {"api_key": self.api_key, "query": title, "year": year})
         if not response.json()["results"]:
             raise ValueError(f"{title} not found")
-        # foundTitle = response.json()["results"][0]["title"]
-        # if not foundTitle.lower() == title.lower():
-        #     raise ValueError(f"{title} doesn't match with {foundTitle}")
         return response.json()["results"][0]["id"]
 
     def get_genres(self):
         response = self.session.get("https://api.themoviedb.org/3/genre/movie/list", params = {"api_key": self.api_key})
         return response.json()["genres"]
+
+    def get_recommendation(self, movie_id: str):
+        response = self.session.get(f"https://api.themoviedb.org/3/movie/{movie_id}/recommendations", params = {"api_key": self.api_key})
+        return response.json()
 
 tmdb = TMDBCaller()

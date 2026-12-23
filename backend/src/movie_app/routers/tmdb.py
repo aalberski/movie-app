@@ -37,3 +37,13 @@ async def sync_tmdb_account(request: Request):
     movies = tmdb.get_account_movies(session_id, account_id)
     MovieDatabase.sync_movies(movies)
     return RedirectResponse("/", status_code=303)
+
+@router.get('/movie/{movie_id}')
+async def get_movie(movie_id: str):
+    movie = tmdb.get_movie(movie_id)
+    return movie
+
+@router.get('/recommendation/{movie_id}')
+async def get_tmdb_recommendation(movie_id: str):
+    movie_recommendations = tmdb.get_recommendation(movie_id)
+    return movie_recommendations

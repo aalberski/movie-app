@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Import from "./pages/Import";
 import Library from "./pages/Library";
 import Stats from "./pages/Stats";
+import Recommendations from "./pages/Recommendations";
 
 export default function App() {
   return (
@@ -16,7 +17,7 @@ export default function App() {
             <Route path="import" element={<Import/>}/>
             <Route path="library" element={<Library/>}/>
             <Route path="stats" element={<Stats/>}/>
-            <Route path="foryou" element={<Library/>}/>
+            <Route path="recs" element={<Recommendations/>}/>
           </Route>
         </Routes>
       </MovieProvider>

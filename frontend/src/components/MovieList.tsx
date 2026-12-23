@@ -26,7 +26,7 @@ type MovieItemProps = {
 function MovieItem({movie}: MovieItemProps) {
 
     return <div className="flex flex-col gap-2 min-w-0">
-        <Poster movie={movie}/>
+        <Poster id={movie.tmdb_id} title={movie.title} posterPath={movie.poster_path}/>
         <span className="text-sm truncate">{movie.title}</span>
     </div>
         
